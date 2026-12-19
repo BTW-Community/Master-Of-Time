@@ -25,6 +25,7 @@ mot.freeze.serverError=Freezing the server doesn't work
 
 mot.command.playerAffected.affected=You are affected by modified tick rate
 mot.command.playerAffected.unaffected=You aren't affected by modified tick rate
+mot.command.rate.opRestriction=You need OP power use this command
 
 mot.worldCreation.originalSpeed=Tick Speed
 mot.worldCreation.warning.notNumber=Not a number !

@@ -23,8 +23,22 @@ public class CommandTick extends CommandBase {
 	}
 	
 	@Override
+	public int getRequiredPermissionLevel() {
+		return 0;
+	}
+	
+	@Override
+	public boolean canCommandSenderUseCommand(ICommandSender par1ICommandSender) {
+		return true;
+	}
+	
+	@Override
 	public void processCommand(ICommandSender sender, String[] strings) {
 		if (strings.length == 0) throw new WrongUsageException(getCommandUsage(sender));
+		
+		String command = strings[0];
+		
+		Keyboard.getKeyIndex("k");
 		
 		switch (strings[0].toLowerCase()) {
 			case "rate" -> {
@@ -33,6 +47,13 @@ public class CommandTick extends CommandBase {
 						throw new WrongUsageException(I18n.getString("mot.command.rate.error.format"));
 					
 					float speedModifier = Float.parseFloat(strings[1]);
+					
+					if (speedModifier < 1 && !isOp(sender)) {
+						sender.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey(
+								"mot.command.rate.opRestriction").setColor(EnumChatFormatting.RED));
+						
+						return;
+					}
 					
 					if (speedModifier < 0.05 && !warned) {
 						if (MinecraftServer.getServer().isDedicatedServer()) {
@@ -87,6 +108,8 @@ public class CommandTick extends CommandBase {
 				sender.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("mot.reset"));
 			}
 			case "speedtest" -> {
+				if (checkIfOpAndSendError(sender)) return;
+				
 				currentSpeedTest = true;
 				ChatMessageComponent line = ChatMessageComponent.createFromText("--------------------------------------");
 				
@@ -102,6 +125,8 @@ public class CommandTick extends CommandBase {
 				sender.sendChatToPlayer(line);
 			}
 			case "maxspeedtest" -> {
+				if (checkIfOpAndSendError(sender)) return;
+			
 				worldSpeedModifier = 500F;
 				currentSpeedTest = true;
 				maxSpeedTest = true;
@@ -198,6 +223,8 @@ public class CommandTick extends CommandBase {
 				}
 			}
 			case "freeze" -> {
+				if (checkIfOpAndSendError(sender)) return;
+			
 				if (MinecraftServer.getServer().isDedicatedServer()) {
 					sender.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("mot.freeze.serverError")
 													.setColor(EnumChatFormatting.RED));
@@ -207,6 +234,8 @@ public class CommandTick extends CommandBase {
 				setTickSpeed(0, sender);
 			}
 			case "playeraffected" -> {
+				if (checkIfOpAndSendError(sender)) return;
+			
 				try {
 					if (strings.length < 2) {
 						sender.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey(getPlayer(sender,
@@ -234,6 +263,21 @@ public class CommandTick extends CommandBase {
 				}
 			}
 		}
+	}
+	
+	private static boolean checkIfOpAndSendError(ICommandSender sender) {
+		if (!isOp(sender)) {
+			sender.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey(
+					"mot.command.rate.opRestriction").setColor(EnumChatFormatting.RED));
+			
+			return true;
+		}
+		
+		return false;
+	}
+	
+	private static Boolean isOp(ICommandSender sender) {
+		return getPlayer(sender, sender.getCommandSenderName()).getData(PLAYER_OP);
 	}
 	
 	@SuppressWarnings("rawtypes")

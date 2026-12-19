@@ -31,40 +31,44 @@ public abstract class EntityClientPlayerMPMixin extends EntityPlayerSP {
 			step = false;
 		}
 		
-		if (this.getData(PLAYER_OP) && this.mc.isSingleplayer() && MinecraftServer.getServer() != null) {
+		if (this.mc.isSingleplayer() && MinecraftServer.getServer() != null) {
 			if (this.mc.currentScreen == null) {
 				if (reset_time_speed_key.isPressed()) {
 					setTickSpeed(1, this);
 					this.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("mot.reset"));
 				}
 				
-				if (freeze_time_speed_key.isPressed()) {
-					setTickSpeed(0, this);
-					
-					this.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("mot.freeze"));
-				}
-				
-				if (upSpeedKey.isPressed() && !iKeyPressed && !downSpeedKey.isPressed()) {
+				if (upSpeedKey.isPressed() && !iKeyPressed) {
 					iKeyPressed = true;
 					
 					setTickSpeed(upSpeedValue, this);
 					sendTickRateMsg(this, worldSpeedModifier);
 				}
-				else iKeyPressed = false;
 				
-				if (downSpeedKey.isPressed() && !dKeyPressed) {
-					dKeyPressed = true;
-					setTickSpeed(downSpeedValue, this);
+				if (this.getData(PLAYER_OP)) {
+					if (freeze_time_speed_key.isPressed()) {
+						setTickSpeed(0, this);
+						
+						this.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("mot.freeze"));
+					}
 					
-					sendTickRateMsg(this, worldSpeedModifier);
+					if (downSpeedKey.isPressed() && !iKeyPressed) {
+						iKeyPressed = true;
+						setTickSpeed(downSpeedValue, this);
+						
+						sendTickRateMsg(this, worldSpeedModifier);
+					}
+					
+					if (step_time_key.isPressed() && worldSpeedModifier == 0 && MinecraftServer.getServer() != null) {
+						prevSpeed = 0;
+						worldSpeedModifier = 1;
+						step = true;
+						this.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("mot.step"));
+					}
 				}
-				else dKeyPressed = false;
 				
-				if (step_time_key.isPressed() && worldSpeedModifier == 0 && MinecraftServer.getServer() != null) {
-					prevSpeed = 0;
-					worldSpeedModifier = 1;
-					step = true;
-					this.sendChatToPlayer(ChatMessageComponent.createFromTranslationKey("mot.step"));
+				if (!upSpeedKey.isPressed() && !downSpeedKey.isPressed()) {
+					iKeyPressed = false;
 				}
 			}
 		}
